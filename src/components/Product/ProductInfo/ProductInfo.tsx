@@ -15,6 +15,7 @@ export function ProductInfo({
   bouquetType,
   description,
   quantity: maxQuantity,
+  discountPercent,
 }: ProductInfoProps) {
   // const favorites = useFavoritesStore((s) => s.items);
   // const toggleFavorite = useFavoritesStore((s) => s.toggleFavorite);
@@ -25,7 +26,7 @@ export function ProductInfo({
 
   return (
     <Box display="flex" flexDirection="column" gap={2}>
-      <ProductHeader price={price} name={name} />
+      <ProductHeader price={price} name={name} discountPercent={discountPercent} />
       <ProductWrapSelect
         value={selectedWrap}
         onChange={setSelectedWrap}
