@@ -123,7 +123,12 @@ export const CartItemView = (props: CartItemViewProps) => {
               alignItems: 'center',
             }}
           >
-            <ProductCardPrice price={price} discountPercent={discountPercent} />
+            <ProductCardPrice
+              price={price}
+              discountPercent={discountPercent}
+              size="large"
+              selectedQuantity={selectedQuantity}
+            />
             <Stack
               direction="row"
               alignItems="center"
