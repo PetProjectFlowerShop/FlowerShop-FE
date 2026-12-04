@@ -9,14 +9,34 @@ type CatalogProducts = {
   page: { size: number; number: number; totalElements: number; totalPages: number };
 };
 
+type CatalogParams = {
+  keyword?: string;
+  page?: number;
+  size?: number;
+  signal?: AbortSignal;
+};
+
 export async function getRecommendationsProducts() {
   const response = await apiClient.get<ProductCardType[]>('/flowers/recommendations');
 
   return response.data;
 }
 
-export async function getCatalogProducts() {
-  const { data } = await apiClient.get<CatalogProducts>(`/flowers/search?page=0&size=12&`);
+export async function getCatalogProducts({
+  keyword,
+  page = 0,
+  size = 12,
+  signal,
+}: CatalogParams = {}) {
+  const { data } = await apiClient.get<CatalogProducts>('/flowers/search', {
+    params: {
+      keyword,
+      page,
+      size,
+    },
+    signal,
+  });
+  // old `/flowers/search?page=0&size=12&`
   return data.content;
 }
 
