@@ -1,20 +1,24 @@
-import { IconButton, InputAdornment, TextField } from '@mui/material';
-import { Icon } from '../common/Icon';
-import { useState } from 'react';
+import { TextField, InputAdornment, IconButton } from '@mui/material';
 
-export function SearchFlowers() {
-  const [searchValue, setSearchValue] = useState('');
+import { Icon } from '@/components/common/Icon';
 
-  const handleClear = () => {
-    setSearchValue('');
-  };
+type Props = {
+  value: string;
+  onChange: (value: string) => void;
+  onFocus: () => void;
+  onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => void;
+  onClear: () => void;
+};
 
+export function SearchInput({ value, onChange, onFocus, onKeyDown, onClear }: Props) {
   return (
     <TextField
       placeholder="Search flowers..."
-      value={searchValue}
-      onChange={(e) => setSearchValue(e.target.value)}
+      value={value}
       variant="outlined"
+      onFocus={onFocus}
+      onChange={(e) => onChange(e.target.value)}
+      onKeyDown={onKeyDown}
       slotProps={{
         input: {
           sx: {
@@ -35,13 +39,16 @@ export function SearchFlowers() {
           ),
           endAdornment: (
             <InputAdornment position="end">
-              {searchValue && (
+              {value && (
                 <IconButton
-                  onClick={handleClear}
+                  onClick={onClear}
                   edge="end"
+                  aria-label="Clear search"
                   sx={{
                     transform: (theme) => `translateX(${theme.spacing(-3)})`,
-                    '&:hover': { color: 'text.primary' },
+                    '&:hover': {
+                      color: 'text.primary',
+                    },
                   }}
                 >
                   <Icon name="close" width={24} height={24} />
