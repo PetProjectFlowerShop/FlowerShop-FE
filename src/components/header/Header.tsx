@@ -2,7 +2,7 @@ import { Link as RouterLink } from 'react-router-dom';
 import { AppBar, Toolbar, Box, Container, useMediaQuery, IconButton } from '@mui/material';
 import { Logo } from '../common/Logo';
 import { Menu } from './Menu';
-import { SearchFlowers } from './SearchFlowers';
+import { SearchFlowers } from './search/SearchFlowers';
 import { UserActions } from './UserActions';
 import { useTheme } from '@mui/material/styles';
 import { useState } from 'react';
