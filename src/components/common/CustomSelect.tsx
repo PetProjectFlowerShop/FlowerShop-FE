@@ -29,20 +29,22 @@ export const CustomSelect = ({
       onChange={onChange}
       IconComponent={KeyboardArrowDownIcon}
       sx={{
+        width: '100%',
         lineHeight: size === 'small' ? 1.4 : 1.5,
         borderRadius: 3,
         padding: size === 'small' ? '0px 12px' : '0px 20px',
         '& .MuiSelect-select': {
-          display: 'flex',
+          display: 'block',
           alignItems: 'center',
           fontSize: '16px',
           minHeight: '20px',
           maxHeight: size === 'small' ? '44px' : '56px',
+          overflow: 'hidden',
         },
         '& .MuiSelect-select.MuiOutlinedInput-input': {
           pr: 6,
           pl: 0,
-          py: '18px',
+          py: size === 'small' ? '8px' : '18px',
         },
         '.MuiOutlinedInput-notchedOutline': {
           borderColor: 'primary.main',
