@@ -13,6 +13,7 @@ import { Catalog } from '../pages/menu-pages/Catalog';
 import { Contacts } from '../pages/menu-pages/Contacts';
 import { DeliveryAndPayment } from '../pages/menu-pages/DeliveryAndPayment';
 import { PostPage } from '@/pages/PostPage';
+import { CheckoutPage } from '@/pages/CheckoutPage';
 
 export function AppRoutes() {
   return (
@@ -25,6 +26,7 @@ export function AppRoutes() {
         <Route path="/blog/:id" element={<PostPage />} />
         <Route path="/catalog" element={<Catalog />} />
         <Route path="/catalog/:id" element={<ProductPage />} />
+        <Route path="/checkout" element={<CheckoutPage />} />
         <Route path="/contacts" element={<Contacts />} />
         <Route path="/delivery-and-payment" element={<DeliveryAndPayment />} />
         <Route path="/legal-links/support" element={<Support />} />
