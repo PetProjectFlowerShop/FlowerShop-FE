@@ -85,7 +85,7 @@ export function Catalog() {
                 <Box
                   display={{ xs: 'none', desktop: 'flex' }}
                   width="100%"
-                  maxWidth={{ desktop: '196px' }}
+                  maxWidth={{ desktop: '243px' }}
                   marginLeft="auto"
                 >
                   <Sort />
