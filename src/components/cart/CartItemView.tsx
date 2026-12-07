@@ -101,12 +101,7 @@ export const CartItemView = (props: CartItemViewProps) => {
           </IconButton>
         </Box>
 
-        <Box
-          pr={{ xs: 0, sm: 8 }}
-          display="grid"
-          gridTemplateColumns="minmax(0, 1fr)"
-          gap={{ xs: 1.5, sm: 3 }}
-        >
+        <Box pr={{ xs: 0, sm: 8 }} display="grid" gridTemplateColumns="minmax(0, 1fr)" gap={3}>
           {type === 'product' && (
             <Box>
               <PackagingTypeSelect

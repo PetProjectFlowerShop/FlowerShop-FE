@@ -30,17 +30,18 @@ export const CustomSelect = ({
       IconComponent={KeyboardArrowDownIcon}
       sx={{
         width: '100%',
-        lineHeight: size === 'small' ? 1.4 : 1.5,
+
         borderRadius: 3,
         padding: size === 'small' ? '0px 12px' : '0px 20px',
+        maxHeight: size === 'small' ? { xs: '40px', tablet: '44px' } : '56px',
+        boxSizing: 'border-box',
+        display: 'flex',
+        alignItems: 'center',
         '& .MuiSelect-select': {
-          display: 'block',
+          display: 'flex',
           alignItems: 'center',
-          fontSize: '16px',
-          minHeight: '20px',
-          maxHeight: size === 'small' ? '44px' : '56px',
-          overflow: 'hidden',
         },
+        textOverflow: 'clip',
         '& .MuiSelect-select.MuiOutlinedInput-input': {
           pr: 6,
           pl: 0,
@@ -66,7 +67,16 @@ export const CustomSelect = ({
           value={option.value}
           sx={{ padding: size === 'small' ? '4px 12px' : '4px 23px' }}
         >
-          <Typography>{option.label}</Typography>
+          <Typography
+            sx={{
+              typography: {
+                xs: 'caption',
+                tablet: 'body',
+              },
+            }}
+          >
+            {option.label}
+          </Typography>
         </MenuItem>
       ))}
     </Select>
