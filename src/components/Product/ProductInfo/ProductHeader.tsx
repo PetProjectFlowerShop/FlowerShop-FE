@@ -1,21 +1,26 @@
 import { Icon } from '@/components/common/Icon';
 import { Box, IconButton, Typography } from '@mui/material';
 import HeartIconOutline from '@mui/icons-material/FavoriteBorder';
+import { ProductCardPrice } from '@/components/ProductCard/ProductCardPrice';
 
 type ProductHeaderProps = {
   name: string;
   price: number;
   available?: boolean;
+  discountPercent?: number;
 };
 
-export function ProductHeader({ name, price, available = true }: ProductHeaderProps) {
+export function ProductHeader({
+  name,
+  price,
+  available = true,
+  discountPercent,
+}: ProductHeaderProps) {
   return (
     <Box display="flex" flexDirection="column" gap={{ xs: 1, tablet: 2 }}>
       <Typography variant="h2">{name}</Typography>
       <Box display="flex" justifyContent="space-between">
-        <Typography variant="h3" sx={{ opacity: 0.6 }}>
-          ${price}
-        </Typography>
+        <ProductCardPrice price={price} size="large" discountPercent={discountPercent} />
         <IconButton
           variant="secondary"
 
