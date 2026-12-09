@@ -19,13 +19,22 @@ export function ProductList({ scrollTargetRef }: ProductListProps) {
   const [searchParams, setSearchParams] = useSearchParams();
   const filters = useFilters();
   const currentPage = Number(searchParams.get('page') ?? 1);
+  const keyword = searchParams.get('keyword') ?? '';
+  const normalizedFilters = normalizeFilters(filters);
 
   const [feedAnchorPage, setFeedAnchorPage] = useState(currentPage);
+
   const sort = (searchParams.get('sort') ?? 'top') as SortOption;
   const { data, isPending, isLoading, isFetching, isError } = useQuery({
-    queryKey: ['catalog-products', normalizeFilters(filters), sort, currentPage],
-    queryFn: () =>
-      fetchProducts({ filters: normalizeFilters(filters), sort: sort, page: currentPage }),
+    queryKey: ['catalog-products', normalizedFilters, sort, currentPage, keyword],
+    queryFn: ({ signal }) =>
+      fetchProducts({
+        filters: normalizedFilters,
+        sort: sort,
+        page: currentPage,
+        keyword,
+        signal,
+      }),
     placeholderData: (prev) => prev,
   });
 
@@ -40,10 +49,11 @@ export function ProductList({ scrollTargetRef }: ProductListProps) {
 
   const products = getProductsFromCache({
     queryClient,
-    filters: normalizeFilters(filters),
+    filters: normalizedFilters,
     sort,
     currentPage,
     feedAnchorPage,
+    keyword,
   });
 
   const isEmpty = !isLoading && !isFetching && products.length === 0;
