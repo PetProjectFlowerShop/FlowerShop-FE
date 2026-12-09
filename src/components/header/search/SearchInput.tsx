@@ -41,6 +41,7 @@ export function SearchInput({ value, onChange, onFocus, onKeyDown, onClear }: Pr
             <InputAdornment position="end">
               {value && (
                 <IconButton
+                  type="button"
                   onClick={onClear}
                   edge="end"
                   aria-label="Clear search"

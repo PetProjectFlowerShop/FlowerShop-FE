@@ -16,9 +16,8 @@ type Props = {
   anchorEl: HTMLElement | null;
   open: boolean;
   products: ProductCardType[];
-  isLoading: boolean;
+  isFetching: boolean;
   isError: boolean;
-  isSuccess: boolean;
   onClear: () => void;
   onShowAll: () => void;
 };
@@ -27,9 +26,8 @@ export function SearchDropdown({
   anchorEl,
   open,
   products,
-  isLoading,
+  isFetching,
   isError,
-  isSuccess,
   onClear,
   onShowAll,
 }: Props) {
@@ -52,13 +50,13 @@ export function SearchDropdown({
           borderRadius: 2,
         }}
       >
-        {isLoading ? (
+        {isFetching ? (
           <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
             <CircularProgress size={24} />
           </Box>
         ) : isError ? (
           <Box sx={{ p: 2 }}>Failed to load products</Box>
-        ) : isSuccess && products.length === 0 ? (
+        ) : products.length === 0 ? (
           <Box sx={{ p: 2 }}>No products found</Box>
         ) : (
           <>
@@ -83,7 +81,7 @@ export function SearchDropdown({
                 borderTop: '1px solid',
                 borderColor: 'divider',
                 borderRadius: 0,
-                py: 1.5,
+                py: 3,
               }}
             >
               Show all

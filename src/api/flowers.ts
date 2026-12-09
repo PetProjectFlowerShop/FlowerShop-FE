@@ -9,12 +9,22 @@ type CatalogProducts = {
   page: { size: number; number: number; totalElements: number; totalPages: number };
 };
 
-type CatalogParams = {
+type CatalogFetchParams = {
+  filters: NormalizedFilters;
+  sort: SortOption;
+  page: number;
   keyword?: string;
-  page?: number;
   size?: number;
   signal?: AbortSignal;
 };
+
+type SearchFetchParams = {
+  keyword: string;
+  size: number;
+  signal?: AbortSignal;
+};
+
+type FetchProductsParams = CatalogFetchParams | SearchFetchParams;
 
 export async function getRecommendationsProducts() {
   const response = await apiClient.get<ProductCardType[]>('/flowers/recommendations');
@@ -22,21 +32,9 @@ export async function getRecommendationsProducts() {
   return response.data;
 }
 
-export async function getCatalogProducts({
-  keyword,
-  page = 0,
-  size = 12,
-  signal,
-}: CatalogParams = {}) {
-  const { data } = await apiClient.get<CatalogProducts>('/flowers/search', {
-    params: {
-      keyword,
-      page,
-      size,
-    },
-    signal,
-  });
-  // old `/flowers/search?page=0&size=12&`
+export async function getCatalogProducts() {
+  const { data } = await apiClient.get<CatalogProducts>('/flowers/search?page=0&size=12&');
+
   return data.content;
 }
 
@@ -63,33 +61,40 @@ export async function getProductFilters() {
   return data;
 }
 
-export async function fetchProducts({
-  filters,
-  sort,
-  page,
-}: {
-  filters: NormalizedFilters;
-  sort: SortOption;
-  page: number;
-}) {
-  const params = toSearchParams(filters);
+export async function fetchProducts(params: FetchProductsParams) {
+  const searchParams = 'filters' in params ? toSearchParams(params.filters) : new URLSearchParams();
 
-  if (sort !== 'top') {
-    const sortParams: Record<Exclude<SortOption, 'top'>, { sortBy: string; sortOrder: string }> = {
-      'price-desc': { sortBy: 'price', sortOrder: 'desc' },
-      'price-asc': { sortBy: 'price', sortOrder: 'asc' },
-    };
-
-    const { sortBy, sortOrder } = sortParams[sort];
-
-    params.set('sortBy', sortBy);
-    params.set('sortOrder', sortOrder);
+  if (params.keyword?.trim()) {
+    searchParams.set('keyword', params.keyword.trim());
   }
 
-  params.set('page', String(page - 1));
-  params.set('size', '12');
+  if ('filters' in params) {
+    if (params.sort !== 'top') {
+      const sortParams: Record<
+        Exclude<SortOption, 'top'>,
+        { sortBy: string; sortOrder: string }
+      > = {
+        'price-desc': { sortBy: 'price', sortOrder: 'desc' },
+        'price-asc': { sortBy: 'price', sortOrder: 'asc' },
+      };
 
-  const { data } = await apiClient.get<CatalogProducts>(`/flowers/search?${params.toString()}`);
+      const { sortBy, sortOrder } = sortParams[params.sort];
+
+      searchParams.set('sortBy', sortBy);
+      searchParams.set('sortOrder', sortOrder);
+    }
+
+    searchParams.set('page', String(params.page - 1));
+  } else {
+    searchParams.set('page', '0');
+  }
+
+  searchParams.set('size', String(params.size ?? 12));
+
+  const { data } = await apiClient.get<CatalogProducts>('/flowers/search', {
+    params: searchParams,
+    signal: params.signal,
+  });
 
   return data;
 }

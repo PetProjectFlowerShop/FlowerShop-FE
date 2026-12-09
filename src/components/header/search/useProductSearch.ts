@@ -1,8 +1,8 @@
-import { useQuery } from '@tanstack/react-query';
-import { getCatalogProducts } from '@/api/flowers';
+import { fetchProducts } from '@/api/flowers';
 import { useDebounce } from '@/hooks/useDebounce';
+import { useQuery } from '@tanstack/react-query';
 
-import { normalizeSearchQuery, isValidSearchQuery } from '@/utils/normalizeSearchQuery';
+import { isValidSearchQuery, normalizeSearchQuery } from '@/utils/normalizeSearchQuery';
 
 const MIN_SEARCH_LENGTH = 3;
 const DEBOUNCE_DELAY = 300;
@@ -20,7 +20,7 @@ export function useProductSearch(searchValue: string) {
   const query = useQuery({
     queryKey: ['catalog-search', keyword],
     queryFn: ({ signal }) =>
-      getCatalogProducts({
+      fetchProducts({
         keyword,
         size: SUGGESTIONS_LIMIT,
         signal,
@@ -29,10 +29,9 @@ export function useProductSearch(searchValue: string) {
   });
 
   return {
-    products: query.data ?? [],
-    isLoading: query.isFetching,
+    products: query.data?.content ?? [],
+    isFetching: query.isFetching,
     isError: query.isError,
-    isSuccess: query.isSuccess,
     isValidSearch,
     isSearchReady,
   };

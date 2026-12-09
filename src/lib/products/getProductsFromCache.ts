@@ -14,6 +14,7 @@ type Args = {
   sort: SortOption;
   currentPage: number;
   feedAnchorPage: number;
+  keyword: string;
 };
 
 export function getProductsFromCache({
@@ -22,6 +23,7 @@ export function getProductsFromCache({
   sort,
   currentPage,
   feedAnchorPage,
+  keyword,
 }: Args): ProductCardType[] {
   const result: ProductCardType[] = [];
 
@@ -34,6 +36,7 @@ export function getProductsFromCache({
         filters,
         sort,
         page,
+        keyword,
       ]);
 
       if (cached?.content) {
@@ -46,6 +49,7 @@ export function getProductsFromCache({
       filters,
       sort,
       currentPage,
+      keyword,
     ]);
 
     if (cached?.content) {
