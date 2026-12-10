@@ -6,13 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { PackagingTypeSelect } from '../PackagingTypeSelect/PackagingTypeSelect';
 import { ProductCardPrice } from '../ProductCard/ProductCardPrice';
 import { Icon } from '../common/Icon';
-
-export type AccessoryType = {
-  id: number;
-  name: string;
-  price: number;
-  imageUrl: string;
-};
+import type { AccessoryType } from '@/types/accessory';
 
 export type CartItemViewProps =
   | {
