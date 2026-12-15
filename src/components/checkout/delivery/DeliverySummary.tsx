@@ -1,7 +1,8 @@
+import { Fragment } from 'react';
 import { ButtonText } from '@/components/common/ButtonText';
 import type { CheckoutFormInput } from '@/schemas/checkoutSchema';
 import ModeEditOutlinedIcon from '@mui/icons-material/ModeEditOutlined';
-import { Box, Grid, Stack, Typography } from '@mui/material';
+import { Box, Stack, Typography } from '@mui/material';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { StepHeader } from '../StepHeader';
 
@@ -15,42 +16,49 @@ export const DeliverySummary = ({ onEdit }: DeliverySummaryProps) => {
   const details = [
     ...(delivery.type === 'COURIER'
       ? [
-          { label: 'City:', value: delivery.city },
-          { label: 'Street:', value: delivery.street },
-          { label: 'Building:', value: delivery.buildingNumber },
-          { label: 'Entrance:', value: delivery.entranceNumber || '—' },
-          { label: 'Apartment:', value: delivery.apartmentNumber || '—' },
+          { label: 'City', value: delivery.city },
+          { label: 'Street', value: delivery.street },
+          { label: 'Building', value: delivery.buildingNumber },
+          { label: 'Entrance', value: delivery.entranceNumber || '—' },
+          { label: 'Apartment', value: delivery.apartmentNumber || '—' },
         ]
       : [
-          { label: 'Pickup:', value: 'Our Store' },
-          { label: 'Store address:', value: delivery.pickupStoreAddress || '—' },
+          { label: 'Pickup', value: 'Our Store' },
+          { label: 'Store address', value: delivery.pickupStoreAddress || '—' },
         ]),
-    { label: 'Order date:', value: delivery.deliveryDate || '—' },
-    { label: 'Order time:', value: delivery.deliveryTimeSlot || '—' },
-    { label: 'Order comment:', value: delivery.deliveryComment || '—' },
+    { label: 'Order date', value: delivery.deliveryDate || '—' },
+    { label: 'Order time', value: delivery.deliveryTimeSlot || '—' },
+    { label: 'Order comment', value: delivery.deliveryComment || '—' },
   ];
 
   return (
-    <Box display="flex" flexDirection="column" gap={6} width="100%">
-      <Stack direction="row" justifyContent="space-between" alignItems="center">
+    <Stack spacing={6} width="100%">
+      <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={2}>
         <StepHeader number={2} status="completed" title="Delivery" />
         <ButtonText onClick={onEdit} startIcon={<ModeEditOutlinedIcon color="action" />}>
           Edit
         </ButtonText>
       </Stack>
-
-      <Stack spacing={2}>
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: 'max-content 1fr',
+          columnGap: 2,
+          rowGap: 5,
+        }}
+      >
         {details.map(({ label, value }) => (
-          <Grid container key={label}>
-            <Grid size={6}>
-              <Typography>{label}</Typography>
-            </Grid>
-            <Grid size={6}>
-              <Typography>{value}</Typography>
-            </Grid>
-          </Grid>
+          <Fragment key={label}>
+            <Typography variant="body" sx={{ color: 'text.secondary' }}>
+              {label}:
+            </Typography>
+
+            <Typography variant="body" sx={{ overflowWrap: 'anywhere' }}>
+              {value?.trim() || '-'}
+            </Typography>
+          </Fragment>
         ))}
-      </Stack>
-    </Box>
+      </Box>
+    </Stack>
   );
 };

@@ -26,10 +26,19 @@ const recipientSchema = z
     }
   });
 
+export const deliveryTimeSlots = [
+  'Select time',
+  '9:00-11:00',
+  '11:00-13:00',
+  '14:00-16:00',
+  '16:00-18:00',
+  '18:00-20:00',
+] as const;
+
 const courierDeliverySchema = z.object({
   type: z.literal('COURIER'),
-  city: z.string().trim().min(1, 'City is required'),
-  street: z.string().trim().min(1, 'Street is required'),
+  city: z.string().trim().min(3, 'City is required'),
+  street: z.string().trim().min(3, 'Street is required'),
   buildingNumber: z.string().trim().min(1, 'Building number is required'),
   entranceNumber: z.string().nullable(),
   apartmentNumber: z.string().nullable(),
@@ -46,15 +55,29 @@ const pickupDeliverySchema = z.object({
 
   city: z.string().nullable(),
   street: z.string().nullable(),
-  buildingNumber: z.string().nullable(),
-  entranceNumber: z.string().nullable(),
-  apartmentNumber: z.string().nullable(),
+  buildingNumber: z
+    .string()
+    .trim()
+    .min(1, 'Enter building number')
+    .regex(/^(?=.*\d)[\p{L}\p{N}\s/-]+$/u, 'Enter a valid building number'),
+  entranceNumber: z
+    .string()
+    .trim()
+    .max(20, 'Maximum 20 characters allowed')
+    .regex(/^(?=.*\d)[\p{L}\p{N}\s/-]+$/u, 'Enter a valid building number'),
+  apartmentNumber: z
+    .string()
+    .trim()
+    .max(20, 'Maximum 20 characters allowed')
+    .regex(/^(?=.*\d)[\p{L}\p{N}\s/-]+$/u, 'Enter a valid building number'),
 
   pickupStoreAddress: z.string().trim().min(1, 'Pickup store is required'),
 
   deliveryDate: z.string().min(1, 'Pickup date is required'),
-  deliveryTimeSlot: z.string().min(1, 'Pickup time is required'),
-  deliveryComment: z.string().nullable(),
+  deliveryTimeSlot: z.enum(deliveryTimeSlots).refine((value) => value !== 'Select time', {
+    message: 'Select an order time',
+  }),
+  deliveryComment: z.string().trim().max(300, 'Maximum 300 characters allowed'),
 });
 
 const deliverySchema = z.discriminatedUnion('type', [courierDeliverySchema, pickupDeliverySchema]);
