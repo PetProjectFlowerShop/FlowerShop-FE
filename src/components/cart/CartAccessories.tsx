@@ -1,9 +1,9 @@
+import type { AccessoryType } from '@/types/accessory';
 import { Box } from '@mui/material';
 import { AccessoriesCarousel } from '../common/AccessoriesCarousel';
-import type { Accessory } from '../common/AccessoryCard';
 
 interface CartAccessoriesProps {
-  accessories: Accessory[];
+  accessories: AccessoryType[];
 }
 
 export const CartAccessories = ({ accessories }: CartAccessoriesProps) => {

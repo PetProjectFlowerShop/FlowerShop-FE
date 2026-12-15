@@ -1,12 +1,21 @@
-import { MOCK_ACCESSORIES } from '@/api/mock-data/mockAccessories';
+import { getAccessories } from '@/api/accessory';
 import type { ProductDetails } from '@/types/product';
-import { Box } from '@mui/material';
+import { Box, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 import { AccessoriesCarousel } from '../common/AccessoriesCarousel';
 import { SectionContainer } from '../layouts/SectionContainer';
 import { ProductGallery } from './ProductGallery/ProductGallery';
 import { ProductInfo } from './ProductInfo/ProductInfo';
 
 export function ProductDetailsSection({ data }: { data: ProductDetails }) {
+  const {
+    data: accessories,
+    isPending,
+    isError,
+  } = useQuery({
+    queryKey: ['accessories'],
+    queryFn: getAccessories,
+  });
   return (
     <section data-testid="product-details-section">
       <SectionContainer>
@@ -25,7 +34,12 @@ export function ProductDetailsSection({ data }: { data: ProductDetails }) {
           </Box>
           <ProductInfo {...data} />
         </Box>
-        <AccessoriesCarousel gap={6} accessories={MOCK_ACCESSORIES} showPagination={true} />
+        {isPending && <Typography>Loading accessories...</Typography>}
+
+        {isError && <Typography color="error">Failed to load accessories.</Typography>}
+        {accessories && accessories.length > 0 && (
+          <AccessoriesCarousel gap={6} accessories={accessories} showPagination={true} />
+        )}
       </SectionContainer>
     </section>
   );

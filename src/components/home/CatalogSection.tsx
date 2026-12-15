@@ -13,7 +13,7 @@ export default function CatalogSection() {
   const favorites = useFavoritesStore((s) => s.items);
   const { data, isPending, isError } = useQuery({
     queryKey: ['recommendation-products2'],
-    queryFn: getCatalogProducts,
+    queryFn: () => getCatalogProducts(),
   });
   if (isError) {
     return null;

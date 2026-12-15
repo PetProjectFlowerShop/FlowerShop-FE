@@ -1,13 +1,22 @@
+import { getAccessories } from '@/api/accessory';
+import { useDrawer } from '@/hooks/useDrawer';
 import { useEnrichedCart } from '@/hooks/useEnrichedCart';
 import { useCartStore } from '@/store/cart.store';
 import { Box, Button, Typography } from '@mui/material';
-import { CartItemView } from './CartItemView';
-import { CartAccessories } from './CartAccessories';
-import { MOCK_ACCESSORIES } from '@/api/mock-data/mockAccessories';
-import { useDrawer } from '@/hooks/useDrawer';
+import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
+import { CartAccessories } from './CartAccessories';
+import { CartItemView } from './CartItemView';
 
 export function CartForm() {
+  const {
+    data: accessories,
+    isPending,
+    isError,
+  } = useQuery({
+    queryKey: ['accessories'],
+    queryFn: getAccessories,
+  });
   const { enrichedCartItems, isLoading } = useEnrichedCart();
   const totalSum = useCartStore((state) => state.getTotalSum());
 
@@ -73,7 +82,11 @@ export function CartForm() {
         </Box>
 
         <Box sx={{ mt: 2 }}>
-          <CartAccessories accessories={MOCK_ACCESSORIES} />
+          {isPending && <Typography>Loading accessories...</Typography>}
+
+          {isError && <Typography color="error">Failed to load accessories.</Typography>}
+
+          {accessories && accessories.length > 0 && <CartAccessories accessories={accessories} />}
         </Box>
 
         <Box

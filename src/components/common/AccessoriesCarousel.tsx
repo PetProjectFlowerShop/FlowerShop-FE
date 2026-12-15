@@ -2,15 +2,17 @@ import { Box, IconButton, Stack, Typography, type Theme } from '@mui/material';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Navigation, Pagination } from 'swiper/modules';
 import { useId } from 'react';
-import { AccessoryCard, type Accessory } from './AccessoryCard';
 import { Icon } from '../common/Icon';
 import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 import type { SystemCssProperties } from '@mui/system';
 
+import { AccessoryCard } from './AccessoryCard';
+import type { AccessoryType } from '@/types/accessory';
+
 interface AccessoriesCarouselProps {
-  accessories: Accessory[];
+  accessories: AccessoryType[];
   slidesPerView?: number | 'auto';
   showPagination?: boolean;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

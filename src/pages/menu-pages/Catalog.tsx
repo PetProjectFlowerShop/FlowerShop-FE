@@ -15,16 +15,35 @@ import { staticFilters } from '@/config/staticFilters';
 import { useRecentlyStore } from '@/store/recently.store';
 import { Box, Stack } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
 
 export function Catalog() {
   const catalogTopRef = useRef<HTMLElement>(null);
+  const location = useLocation();
+  const shouldScrollToResults = (location.state as { scrollToCatalogResults?: boolean } | null)
+    ?.scrollToCatalogResults;
+
   const viewedProducts = useRecentlyStore((store) => store.items);
   const { data: apiFilters, isLoading } = useQuery({
     queryKey: ['product-filters'],
     queryFn: getProductFilters,
     staleTime: Infinity,
   });
+
+  useLayoutEffect(() => {
+    if (!shouldScrollToResults || isLoading) return;
+
+    catalogTopRef.current?.scrollIntoView({
+      behavior: 'instant',
+      block: 'start',
+    });
+    // Slightly scroll up to keep the header visible after scrolling to catalog results.
+    window.scrollBy({
+      top: -2,
+      behavior: 'instant',
+    });
+  }, [shouldScrollToResults, location.key, isLoading]);
 
   if (isLoading) {
     return <>... Loading</>;

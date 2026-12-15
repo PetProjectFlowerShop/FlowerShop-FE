@@ -14,7 +14,8 @@ export function SelectedFilterTags({
   likeAccordion?: boolean;
   filtersData: FiltersData;
 }) {
-  const [, setSearchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const keyword = searchParams.get('keyword');
 
   const clearFilters = () => {
     setSearchParams('page=1');
@@ -48,14 +49,27 @@ export function SelectedFilterTags({
       return params;
     });
   };
+
+  const removeSearch = () => {
+    setSearchParams((prev) => {
+      const params = new URLSearchParams(prev);
+      params.delete('keyword');
+      params.set('page', '1');
+
+      return params;
+    });
+  };
   const filters = useFilters();
   const hasActiveFilters = isAnyFilter(filters);
+  const hasActiveSearch = Boolean(keyword);
+  const hasActiveTags = hasActiveFilters || hasActiveSearch;
 
   return (
     <>
-      {hasActiveFilters && (
+      {hasActiveTags && (
         <Box display="flex" flexDirection="column">
           <Box display="flex" flexWrap="wrap" gap="12px" p={likeAccordion ? '16px' : '0px'}>
+            {keyword && <Chip label={`Search: ${keyword}`} clickable onDelete={removeSearch} />}
             {filterConfig.map((item) => {
               switch (item.type) {
                 case 'range': {

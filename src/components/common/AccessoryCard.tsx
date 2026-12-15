@@ -1,16 +1,10 @@
 import { Box, Typography, IconButton } from '@mui/material';
 import { Icon } from './Icon';
 import { useCartStore } from '@/store/cart.store';
-
-export interface Accessory {
-  id: number;
-  name: string;
-  price: number;
-  imageUrl: string;
-}
+import type { AccessoryType } from '@/types/accessory';
 
 interface AccessoryCardProps {
-  item: Accessory;
+  item: AccessoryType;
   currencySymbol?: string;
 }
 
