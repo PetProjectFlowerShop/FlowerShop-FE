@@ -1,18 +1,18 @@
 import { CHECKOUT_STEPS, type CheckoutStep } from '@/config/checkoutSteps';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
-import { FormProvider, useForm } from 'react-hook-form';
-import { CustomerStep } from './customer/CustomerStep';
-import { DeliveryStep } from './delivery/DeliveryStep';
-import { PaymentStep } from './payment/PaymentStep';
-import type { StepStatus } from '@/types/checkout';
-import { Box, Button } from '@mui/material';
 import {
   checkoutFormSchema,
   type CheckoutFormInput,
   type CheckoutFormOutput,
 } from '@/schemas/checkoutSchema';
-import { ProductList } from './products/ProductList';
+import type { StepStatus } from '@/types/checkout';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Box, Button } from '@mui/material';
+import { useState } from 'react';
+import { FormProvider, useForm } from 'react-hook-form';
+import { CustomerStep } from './customer/CustomerStep';
+import { DeliveryStep } from './delivery/DeliveryStep';
+import { PaymentStep } from './payment/PaymentStep';
+import { CheckoutProductList } from './products/CheckoutProductList';
 
 export const CheckoutFlow = () => {
   const [currentStep, setCurrentStep] = useState<CheckoutStep>(CHECKOUT_STEPS.CUSTOMER);
@@ -91,22 +91,36 @@ export const CheckoutFlow = () => {
   return (
     <FormProvider {...methods}>
       <form onSubmit={methods.handleSubmit(onSubmit)}>
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: { xs: 5, tablet: 8 } }}>
-          <CustomerStep
-            status={getStepStatus(CHECKOUT_STEPS.CUSTOMER)}
-            onNext={handleNext}
-            onEdit={() => handleEdit(CHECKOUT_STEPS.CUSTOMER)}
-          />
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: {
+              xs: '1fr',
+              desktop: 'minmax(0, 1fr) minmax(0, 1fr)',
+            },
+            gap: {
+              xs: 10,
+              desktop: 6,
+            },
+          }}
+        >
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: { xs: 5, tablet: 8 } }}>
+            <CustomerStep
+              status={getStepStatus(CHECKOUT_STEPS.CUSTOMER)}
+              onNext={handleNext}
+              onEdit={() => handleEdit(CHECKOUT_STEPS.CUSTOMER)}
+            />
 
-          <DeliveryStep
-            status={getStepStatus(CHECKOUT_STEPS.DELIVERY)}
-            onNext={handleNext}
-            onEdit={() => handleEdit(CHECKOUT_STEPS.DELIVERY)}
-          />
+            <DeliveryStep
+              status={getStepStatus(CHECKOUT_STEPS.DELIVERY)}
+              onNext={handleNext}
+              onEdit={() => handleEdit(CHECKOUT_STEPS.DELIVERY)}
+            />
 
-          <PaymentStep status={getStepStatus(CHECKOUT_STEPS.PAYMENT)} />
+            <PaymentStep status={getStepStatus(CHECKOUT_STEPS.PAYMENT)} />
+          </Box>
+          <CheckoutProductList />
         </Box>
-        <ProductList />
         <Button type="submit">Place order</Button>
       </form>
     </FormProvider>

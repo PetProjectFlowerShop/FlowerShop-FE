@@ -1,16 +1,14 @@
-import { Box, Typography, Button, IconButton } from '@mui/material';
-import { useCartStore } from '@/store/cart.store';
-import { useEnrichedCart } from '@/hooks/useEnrichedCart';
-import { useNavigate } from 'react-router-dom';
-import ProductItem from './ProductItem';
 import { useDrawer } from '@/hooks/useDrawer.ts';
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import { useEnrichedCart } from '@/hooks/useEnrichedCart';
+import { useCartStore } from '@/store/cart.store';
+import { Box, Button, Typography } from '@mui/material';
+import { useNavigate } from 'react-router-dom';
+import ProductItem from '../ProductItem';
 
-type Props = {
-  withBorder?: boolean; // add border top and button for item and button close on Cheeckout Page
-};
+import { ButtonText } from '@/components/common/ButtonText';
+import ModeEditOutlinedIcon from '@mui/icons-material/ModeEditOutlined';
 
-export function ProductList({ withBorder = false }: Props) {
+export function CheckoutProductList() {
   const navigate = useNavigate();
   const { toggleDrawer } = useDrawer();
   const { enrichedCartItems, isLoading } = useEnrichedCart();
@@ -42,24 +40,22 @@ export function ProductList({ withBorder = false }: Props) {
 
   return (
     <Box>
-      <Box sx={{ mb: 5 }} display="flex" justifyContent="space-between">
-        <Typography variant="h4">Your order</Typography>
-        <IconButton
-          variant="default"
+      <Box sx={{ mb: 5 }} display="flex" justifyContent="space-between" alignItems="center">
+        <Typography variant="h4">Your Order</Typography>
+        <ButtonText
           aria-label={`Edit`}
-          sx={{ gap: 2 }}
           onClick={toggleDrawer('cart', true)}
+          startIcon={<ModeEditOutlinedIcon color="action" />}
         >
-          <EditOutlinedIcon />
           Edit
-        </IconButton>
+        </ButtonText>
       </Box>
       <Box>
         {enrichedCartItems.map((item) => (
           <ProductItem
             key={`${item.productId}_${item.type === 'product' ? item.packagingType.id : 'no-packaging'}`}
             item={item}
-            withBorder={withBorder}
+            withBorder
             onRemove={removeFromCart}
           />
         ))}

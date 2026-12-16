@@ -77,7 +77,7 @@ export default function ProductItem({ item, withBorder, onRemove }: Props) {
         <Typography
           variant="body"
           component="div"
-          sx={{ mb: 2, width: 'calc(100% - 52px)', minHeight: 54 }}
+          sx={{ mb: 2, width: 'calc(100% - 52px)', minHeight: 48 }}
         >
           {name}
         </Typography>
@@ -88,12 +88,11 @@ export default function ProductItem({ item, withBorder, onRemove }: Props) {
           </Typography>
         )}
 
-        <Box sx={{ mb: 1 }}>
-          <Typography variant="body" component="div" mb={1}>
+        <Box sx={{ mb: 1 }} display="flex" flexDirection="column" rowGap={1}>
+          <Typography variant="body" component="div">
             Wrapping:
           </Typography>
-          <Typography variant="caption" color="text.secondary">
-            {' '}
+          <Typography variant="caption" component="div" color="text.secondary">
             {packagingName}
           </Typography>
         </Box>
