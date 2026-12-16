@@ -1,54 +1,26 @@
-import { Box, Typography, IconButton } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
+import { Box, IconButton, Typography } from '@mui/material';
 
 import { ProductCardPrice } from '@/components/ProductCard/ProductCardPrice';
 
-import type { ProductCardType, PackagingType } from '@/types/product';
-
-// TODO - When data arrives from the backend, import this type from types/product.ts.
-type BaseAccessoryCartItemType = {
-  id: number;
-  imageUrl: string;
-  name: string;
-  price: number;
-};
-
-type BaseProductCartItemType = {
-  productId: number;
-  productPrice: number;
-  quantity: number;
-};
-
-type ProductCartItemType = BaseProductCartItemType & {
-  type: 'product';
-  packagingType: PackagingType;
-  product: ProductCardType & {
-    quantity?: number;
-  };
-};
-
-type AccessoryCartItemType = BaseProductCartItemType & {
-  type: 'accessory';
-  product: BaseAccessoryCartItemType;
-};
+import type { CartItemViewProps } from '@/components/cart/CartItemView';
 
 type Props = {
-  item: ProductCartItemType | AccessoryCartItemType;
+  item: CartItemViewProps;
   withBorder?: boolean;
   onRemove: (cartItemId: string) => void;
 };
 
 export default function ProductItem({ item, withBorder, onRemove }: Props) {
-  const { productId, quantity, productPrice, product } = item;
+  const { product, selectedQuantity, type } = item;
+  const { name, price, imageUrl } = product;
+
+  const discountPercent = type === 'product' ? product.discountPercent : undefined;
+
   const cartItemId =
-    item.type === 'product' ? `${productId}_${item.packagingType.id}` : `${productId}_no-packaging`;
+    type === 'product' ? `${product.id}_${item.packagingType.id}` : `${product.id}_no-packaging`;
 
   const packagingName = item.type === 'product' ? item.packagingType.name : 'No packaging';
-
-  const price =
-    (productPrice + (item.type === 'product' ? item.packagingType.price : 0)) * quantity;
-
-  const discountPercent = item.type === 'product' ? (item.product.discountPercent ?? 0) : 0;
 
   // TODO - Temporary value. Replace this constant once the value is received from the backend.
   let MaxCount = 2;
@@ -57,7 +29,7 @@ export default function ProductItem({ item, withBorder, onRemove }: Props) {
     MaxCount = item.product.quantity;
   }
 
-  const outOfStock = quantity > MaxCount ? true : false;
+  const outOfStock = selectedQuantity > MaxCount ? true : false;
 
   return (
     <Box
@@ -85,8 +57,8 @@ export default function ProductItem({ item, withBorder, onRemove }: Props) {
     >
       <Box
         component="img"
-        src={product.imageUrl}
-        alt={product.name}
+        src={imageUrl}
+        alt={name}
         sx={{
           width: '100%',
           height: {
@@ -107,7 +79,7 @@ export default function ProductItem({ item, withBorder, onRemove }: Props) {
           component="div"
           sx={{ mb: 2, width: 'calc(100% - 52px)', minHeight: 54 }}
         >
-          {product.name}
+          {name}
         </Typography>
 
         {outOfStock && (
@@ -130,13 +102,17 @@ export default function ProductItem({ item, withBorder, onRemove }: Props) {
           <Typography variant="body">Amount:</Typography>
           <Typography variant="caption" color="text.secondary">
             {' '}
-            {item.quantity} {item.quantity === 1 ? 'item' : 'items'}
+            {item.selectedQuantity} {item.selectedQuantity === 1 ? 'item' : 'items'}
           </Typography>
         </Box>
 
         <Box display="flex" gap={2} alignItems="flex-end">
           <Typography variant="body">Price: </Typography>
-          <ProductCardPrice price={price} discountPercent={discountPercent} />
+          <ProductCardPrice
+            price={price}
+            discountPercent={discountPercent}
+            selectedQuantity={selectedQuantity}
+          />
         </Box>
       </Box>
 

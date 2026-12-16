@@ -12,6 +12,7 @@ import {
   type CheckoutFormInput,
   type CheckoutFormOutput,
 } from '@/schemas/checkoutSchema';
+import { ProductList } from './products/ProductList';
 
 export const CheckoutFlow = () => {
   const [currentStep, setCurrentStep] = useState<CheckoutStep>(CHECKOUT_STEPS.CUSTOMER);
@@ -105,7 +106,7 @@ export const CheckoutFlow = () => {
 
           <PaymentStep status={getStepStatus(CHECKOUT_STEPS.PAYMENT)} />
         </Box>
-        {/* order list */}
+        <ProductList />
         <Button type="submit">Place order</Button>
       </form>
     </FormProvider>
