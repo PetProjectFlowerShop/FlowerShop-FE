@@ -39,9 +39,27 @@ const courierDeliverySchema = z.object({
   type: z.literal('COURIER'),
   city: z.string().trim().min(3, 'City is required'),
   street: z.string().trim().min(3, 'Street is required'),
-  buildingNumber: z.string().trim().min(1, 'Building number is required'),
-  entranceNumber: z.string().nullable(),
-  apartmentNumber: z.string().nullable(),
+  buildingNumber: z
+    .string()
+    .trim()
+    .min(1, 'Enter building number')
+    .regex(/^(?=.*\d)[\p{L}\p{N}\s/-]+$/u, 'Enter a valid building number'),
+  entranceNumber: z
+    .string()
+    .trim()
+    .max(20, 'Maximum 20 characters allowed')
+    .refine(
+      (value) => !value || /^(?=.*\d)[\p{L}\p{N}\s/-]+$/u.test(value),
+      'Enter a valid entrance number'
+    ),
+  apartmentNumber: z
+    .string()
+    .trim()
+    .max(20, 'Maximum 20 characters allowed')
+    .refine(
+      (value) => !value || /^(?=.*\d)[\p{L}\p{N}\s/-]+$/u.test(value),
+      'Enter a valid apartment number'
+    ),
 
   pickupStoreAddress: z.null(),
 
@@ -55,21 +73,9 @@ const pickupDeliverySchema = z.object({
 
   city: z.string().nullable(),
   street: z.string().nullable(),
-  buildingNumber: z
-    .string()
-    .trim()
-    .min(1, 'Enter building number')
-    .regex(/^(?=.*\d)[\p{L}\p{N}\s/-]+$/u, 'Enter a valid building number'),
-  entranceNumber: z
-    .string()
-    .trim()
-    .max(20, 'Maximum 20 characters allowed')
-    .regex(/^(?=.*\d)[\p{L}\p{N}\s/-]+$/u, 'Enter a valid building number'),
-  apartmentNumber: z
-    .string()
-    .trim()
-    .max(20, 'Maximum 20 characters allowed')
-    .regex(/^(?=.*\d)[\p{L}\p{N}\s/-]+$/u, 'Enter a valid building number'),
+  buildingNumber: z.string().nullable(),
+  entranceNumber: z.string().nullable(),
+  apartmentNumber: z.string().nullable(),
 
   pickupStoreAddress: z.string().trim().min(1, 'Pickup store is required'),
 

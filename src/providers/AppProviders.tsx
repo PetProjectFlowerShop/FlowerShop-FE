@@ -8,6 +8,8 @@ import { theme } from '../theme';
 import DrawerProvider from '../providers/DrawerProvider';
 import { LoadingProvider } from './loading/LoadingProvider';
 import { NotificationProvider } from './notifications/NotificationProvider';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { queryClient } from '../lib/react-query';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
@@ -22,15 +24,17 @@ export function AppProviders({ children }: Props) {
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <ScrollToTop />
-        <ThemeProvider theme={theme}>
-          <CssBaseline />
+        <LocalizationProvider dateAdapter={AdapterDayjs}>
+          <ThemeProvider theme={theme}>
+            <CssBaseline />
 
-          <DrawerProvider>
-            <LoadingProvider>
-              <NotificationProvider>{children}</NotificationProvider>
-            </LoadingProvider>
-          </DrawerProvider>
-        </ThemeProvider>
+            <DrawerProvider>
+              <LoadingProvider>
+                <NotificationProvider>{children}</NotificationProvider>
+              </LoadingProvider>
+            </DrawerProvider>
+          </ThemeProvider>
+        </LocalizationProvider>
       </BrowserRouter>
       <ReactQueryDevtools initialIsOpen={false} />
     </QueryClientProvider>

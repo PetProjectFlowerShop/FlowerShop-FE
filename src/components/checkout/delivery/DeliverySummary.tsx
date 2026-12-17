@@ -5,6 +5,7 @@ import ModeEditOutlinedIcon from '@mui/icons-material/ModeEditOutlined';
 import { Box, Stack, Typography } from '@mui/material';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { StepHeader } from '../StepHeader';
+import dayjs from 'dayjs';
 
 type DeliverySummaryProps = {
   onEdit: () => void;
@@ -26,7 +27,10 @@ export const DeliverySummary = ({ onEdit }: DeliverySummaryProps) => {
           { label: 'Pickup', value: 'Our Store' },
           { label: 'Store address', value: delivery.pickupStoreAddress || '—' },
         ]),
-    { label: 'Order date', value: delivery.deliveryDate || '—' },
+    {
+      label: 'Order date',
+      value: delivery.deliveryDate ? dayjs(delivery.deliveryDate).format('DD-MM-YYYY') : '',
+    },
     { label: 'Order time', value: delivery.deliveryTimeSlot || '—' },
     { label: 'Order comment', value: delivery.deliveryComment || '—' },
   ];

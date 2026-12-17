@@ -17,6 +17,7 @@ export const CheckoutFlow = () => {
   const [currentStep, setCurrentStep] = useState<CheckoutStep>(CHECKOUT_STEPS.CUSTOMER);
   const methods = useForm<CheckoutFormInput, unknown, CheckoutFormOutput>({
     resolver: zodResolver(checkoutFormSchema),
+    mode: 'onChange',
     defaultValues: {
       customer: {
         name: '',

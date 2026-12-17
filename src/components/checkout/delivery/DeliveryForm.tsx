@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { CheckoutFormInput } from '@/schemas/checkoutSchema';
 import {
   Autocomplete,
@@ -14,7 +15,10 @@ import {
 import { Controller, useFormContext, useWatch } from 'react-hook-form';
 import { TextFieldElement } from 'react-hook-form-mui';
 import { StepHeader } from '../StepHeader';
+import dayjs from 'dayjs';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { deliveryTimeSlots } from '@/schemas/checkoutSchema';
+import CalendarTodayOutlinedIcon from '@mui/icons-material/CalendarTodayOutlined';
 
 type DeliveryFormProps = {
   onNext: () => Promise<void>;
@@ -36,6 +40,7 @@ export const DeliveryForm = ({ onNext }: DeliveryFormProps) => {
   // const city = useWatch({ control, name: 'delivery.city' });
   const city = watch('delivery.city');
   const streets = city ? (streetsByCity[city] ?? []) : [];
+
   return (
     <Box display="flex" flexDirection="column" gap={6} width="100%">
       <StepHeader number={2} title="Delivery" status="active" />
@@ -238,36 +243,55 @@ export const DeliveryForm = ({ onNext }: DeliveryFormProps) => {
           </Box>
         )}
 
-        <Stack direction={{ xs: 'column', tablet: 'row' }} spacing={5}>
-          <TextFieldElement
+        <Stack direction={{ xs: 'column', tablet: 'row' }} alignItems="flex-start" spacing={5}>
+          <Controller
             name="delivery.deliveryDate"
-            label="Order Date"
-            placeholder="Select date"
-            sx={{
-              '& .MuiInputLabel-root': {
-                typography: 'body',
-              },
-            }}
-            required
-            fullWidth
+            render={({ field, fieldState }) => (
+              <DatePicker
+                label="Order Date"
+                value={field.value ? dayjs(field.value) : null}
+                onChange={(date) => {
+                  field.onChange(date?.isValid() ? date.format('YYYY-MM-DD') : '');
+                }}
+                format="DD.MM.YYYY"
+                minDate={dayjs()}
+                enableAccessibleFieldDOMStructure={false}
+                slots={{
+                  textField: TextField,
+                  openPickerIcon: CalendarTodayOutlinedIcon,
+                }}
+                slotProps={{
+                  textField: {
+                    placeholder: 'Select date',
+                    required: true,
+                    fullWidth: true,
+                    error: !!fieldState.error,
+                    helperText: fieldState.error?.message,
+                    onBlur: field.onBlur,
+                  },
+                  openPickerButton: {
+                    sx: {
+                      marginRight: '6px',
+                    },
+                  },
+                  day: {
+                    sx: {
+                      fontSize: '14px !important',
+                    },
+                  },
+                  calendarHeader: {
+                    sx: {
+                      '& .MuiPickersCalendarHeader-label': {
+                        fontSize: '16px',
+                      },
+                    },
+                  },
+                }}
+              />
+            )}
           />
-
-          {/* <TextFieldElement
-            name="delivery.deliveryTimeSlot"
-            label="Order Time"
-            placeholder="Select time"
-            sx={{
-              '& .MuiInputLabel-root': {
-                typography: 'body',
-              },
-            }}
-            required
-            fullWidth
-          /> */}
-
           <Controller
             name="delivery.deliveryTimeSlot"
-            // control={control}
             render={({ field, fieldState }) => (
               <TextField
                 {...field}
@@ -277,12 +301,45 @@ export const DeliveryForm = ({ onNext }: DeliveryFormProps) => {
                 fullWidth
                 error={!!fieldState.error}
                 helperText={fieldState.error?.message}
+                sx={{
+                  paddingTop: '5px',
+                  '& .MuiOutlinedInput-root': {
+                    height: '52px',
+                  },
+                  '& .MuiOutlinedInput-notchedOutline legend': {
+                    display: 'none',
+                  },
+                  '& .MuiInputLabel-outlined': {
+                    transform: 'translate(0, -5px)',
+                  },
+                  '& .MuiSelect-select': {
+                    padding: '12px 16px 16px 16px',
+                  },
+                }}
+                slotProps={{
+                  select: {
+                    displayEmpty: true,
+                    renderValue: (selected): ReactNode => {
+                      if (typeof selected !== 'string' || !selected) {
+                        return (
+                          <Typography component="span" variant="caption" color="divider">
+                            Select time
+                          </Typography>
+                        );
+                      }
+
+                      return selected;
+                    },
+                  },
+                }}
               >
-                {deliveryTimeSlots.map((time) => (
-                  <MenuItem key={time} value={time}>
-                    {time}
-                  </MenuItem>
-                ))}
+                {deliveryTimeSlots
+                  .filter((time) => time !== 'Select time')
+                  .map((time) => (
+                    <MenuItem key={time} value={time}>
+                      {time}
+                    </MenuItem>
+                  ))}
               </TextField>
             )}
           />
