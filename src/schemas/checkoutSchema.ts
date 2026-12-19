@@ -1,5 +1,22 @@
 import { z } from 'zod';
 
+const FULL_NAME_REGEX = /^(?:[\p{L}'-]*\p{L}[\p{L}'-]*)(?:\s+(?:[\p{L}'-]*\p{L}[\p{L}'-]*))+$/u;
+
+const PHONE_REGEX = /^\+\d{1,15}$/;
+
+const fullNameSchema = z
+  .string()
+  .trim()
+  .min(1, 'Full name is required')
+  .regex(FULL_NAME_REGEX, 'Enter at least first and last name using letters only');
+
+const phoneSchema = z
+  .string()
+  .trim()
+  .min(1, 'Phone number is required')
+  .max(16, 'Maximum 16 characters including +')
+  .regex(PHONE_REGEX, 'Phone must start with + and contain only digits');
+
 const recipientSchema = z
   .object({
     isAnotherRecipient: z.boolean(),
@@ -9,19 +26,49 @@ const recipientSchema = z
   .superRefine((data, ctx) => {
     if (!data.isAnotherRecipient) return;
 
-    if (!data.name?.trim()) {
+    const nameResult = fullNameSchema.safeParse(data.name ?? '');
+    if (!nameResult.success) {
       ctx.addIssue({
         code: 'custom',
         path: ['name'],
-        message: 'Recipient name is required',
+        message: nameResult.error.issues[0]?.message ?? 'Recipient name is required',
       });
     }
 
-    if (!data.phone?.trim()) {
+    const phoneResult = phoneSchema.safeParse(data.phone ?? '');
+    if (!phoneResult.success) {
       ctx.addIssue({
         code: 'custom',
         path: ['phone'],
-        message: 'Recipient phone is required',
+        message: phoneResult.error.issues[0]?.message ?? 'Recipient phone is required',
+      });
+    }
+  });
+
+const greetingCardSchema = z
+  .object({
+    enabled: z.boolean(),
+    text: z.string().nullable(),
+  })
+  .superRefine(({ enabled, text }, ctx) => {
+    if (!enabled) return;
+
+    const value = text?.trim() ?? '';
+
+    if (!value) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['text'],
+        message: 'Greeting card message is required',
+      });
+      return;
+    }
+
+    if (value.length > 300) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['text'],
+        message: 'Maximum 300 characters',
       });
     }
   });
@@ -61,22 +108,13 @@ const deliverySchema = z.discriminatedUnion('type', [courierDeliverySchema, pick
 
 export const checkoutFormSchema = z.object({
   customer: z.object({
-    name: z.string().min(1, 'Name is required'),
-    email: z.email('Invalid email'),
-    phone: z.string().min(1, 'Phone is required'),
+    name: fullNameSchema,
+    email: z.string().trim().min(1, 'Email is required').pipe(z.email('Invalid email')),
+    phone: phoneSchema,
     dontCall: z.boolean(),
   }),
   recipient: recipientSchema,
-
-  greetingCard: z
-    .object({
-      enabled: z.boolean(),
-      text: z.string().nullable(),
-    })
-    .refine(({ enabled, text }) => !enabled || (text?.length ?? 0) <= 300, {
-      path: ['text'],
-      message: 'Maximum 300 characters',
-    }),
+  greetingCard: greetingCardSchema,
   promoCode: z.string().nullable(),
 
   delivery: deliverySchema,
