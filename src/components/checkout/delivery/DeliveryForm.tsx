@@ -3,6 +3,8 @@ import { Box, Button, Chip, FormControl, Grid, Stack, Typography } from '@mui/ma
 import { Controller, useFormContext, useWatch } from 'react-hook-form';
 import { TextFieldElement } from 'react-hook-form-mui';
 import { StepHeader } from '../StepHeader';
+import { DeliveryAddressFields } from './DeliveryAddressFields';
+import { DeliveryDateTimeFields } from './DeliveryDateTimeFields';
 
 type DeliveryFormProps = {
   onNext: () => Promise<void>;
@@ -11,9 +13,11 @@ type DeliveryFormProps = {
 export const DeliveryForm = ({ onNext }: DeliveryFormProps) => {
   const { control, setValue } = useFormContext<CheckoutFormInput>();
   const typeDelivery = useWatch({ control, name: 'delivery.type' });
+
   return (
     <Box display="flex" flexDirection="column" gap={6} width="100%">
       <StepHeader number={2} title="Delivery" status="active" />
+
       <Controller
         name="delivery.type"
         control={control}
@@ -30,6 +34,11 @@ export const DeliveryForm = ({ onNext }: DeliveryFormProps) => {
                   label={option.label}
                   clickable
                   variant={field.value === option.value ? 'filled' : 'outlined'}
+                  sx={{
+                    mr: 5,
+                    height: 40,
+                    bgcolor: field.value === option.value ? '#dadecd' : 'background.paper',
+                  }}
                   onClick={() => {
                     field.onChange(option.value);
 
@@ -52,31 +61,9 @@ export const DeliveryForm = ({ onNext }: DeliveryFormProps) => {
       <Stack spacing={5}>
         {typeDelivery === 'COURIER' ? (
           <>
-            <TextFieldElement
-              name="delivery.city"
-              label="City"
-              placeholder="Enter city"
-              sx={{
-                '& .MuiInputLabel-root': {
-                  typography: 'body',
-                },
-              }}
-              required
-              fullWidth
-            />
-            <TextFieldElement
-              name="delivery.street"
-              label="Street"
-              placeholder="Enter street"
-              sx={{
-                '& .MuiInputLabel-root': {
-                  typography: 'body',
-                },
-              }}
-              required
-              fullWidth
-            />
-            <Grid container spacing={3}>
+            <DeliveryAddressFields />
+
+            <Grid container spacing={5}>
               <Grid size={{ xs: 12, tablet: 4 }}>
                 <TextFieldElement
                   name="delivery.buildingNumber"
@@ -85,6 +72,11 @@ export const DeliveryForm = ({ onNext }: DeliveryFormProps) => {
                   sx={{
                     '& .MuiInputLabel-root': {
                       typography: 'body',
+                    },
+                  }}
+                  slotProps={{
+                    htmlInput: {
+                      maxLength: 20,
                     },
                   }}
                   required
@@ -101,7 +93,11 @@ export const DeliveryForm = ({ onNext }: DeliveryFormProps) => {
                       typography: 'body',
                     },
                   }}
-
+                  slotProps={{
+                    htmlInput: {
+                      maxLength: 20,
+                    },
+                  }}
                   fullWidth
                 />
               </Grid>
@@ -115,43 +111,36 @@ export const DeliveryForm = ({ onNext }: DeliveryFormProps) => {
                       typography: 'body',
                     },
                   }}
-
+                  slotProps={{
+                    htmlInput: {
+                      maxLength: 20,
+                    },
+                  }}
                   fullWidth
                 />
               </Grid>
             </Grid>
           </>
         ) : (
-          <Box>Our Store</Box>
+          <Box
+            sx={{
+              m: 0,
+              border: '1px solid',
+              borderColor: 'primary.dark',
+              borderRadius: 5,
+              p: 4,
+            }}
+          >
+            <Typography variant="body">
+              <Typography component="div" fontWeight={600} mb={3}>
+                Our Store
+              </Typography>
+              <Typography component="div">12 Kvitkova St., Kyiv</Typography>
+            </Typography>
+          </Box>
         )}
 
-        <Stack direction={{ xs: 'column', tablet: 'row' }} spacing={5}>
-          <TextFieldElement
-            name="delivery.deliveryDate"
-            label="Order Date"
-            placeholder="Select date"
-            sx={{
-              '& .MuiInputLabel-root': {
-                typography: 'body',
-              },
-            }}
-            required
-            fullWidth
-          />
-
-          <TextFieldElement
-            name="delivery.deliveryTimeSlot"
-            label="Order Time"
-            placeholder="Select time"
-            sx={{
-              '& .MuiInputLabel-root': {
-                typography: 'body',
-              },
-            }}
-            required
-            fullWidth
-          />
-        </Stack>
+        <DeliveryDateTimeFields />
 
         <TextFieldElement
           name="delivery.deliveryComment"
@@ -159,6 +148,11 @@ export const DeliveryForm = ({ onNext }: DeliveryFormProps) => {
           sx={{
             '& .MuiInputLabel-root': {
               typography: 'body',
+            },
+          }}
+          slotProps={{
+            htmlInput: {
+              maxLength: 300,
             },
           }}
           label="Order Comment"
