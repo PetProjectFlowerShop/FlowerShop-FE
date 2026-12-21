@@ -44,7 +44,7 @@ export const CheckoutFlow = () => {
         apartmentNumber: '',
         pickupStoreAddress: null,
         deliveryDate: '',
-        deliveryTimeSlot: '',
+        deliveryTimeSlot: 'Select time',
         deliveryComment: '',
       },
       paymentMethod: '',

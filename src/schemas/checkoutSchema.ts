@@ -37,8 +37,18 @@ export const deliveryTimeSlots = [
 
 const courierDeliverySchema = z.object({
   type: z.literal('COURIER'),
-  city: z.string().trim().min(3, 'City is required'),
-  street: z.string().trim().min(3, 'Street is required'),
+  city: z
+    .string()
+    .trim()
+    .min(1, 'City is required')
+    .regex(/^[\p{L}\p{M}\s'-’]+$/u, 'Enter a valid city name'),
+  cityRef: z.string().min(1, 'Please select a city from the suggestions'),
+  street: z
+    .string()
+    .trim()
+    .min(1, 'Street is required')
+    .regex(/^[\p{L}\p{M}\p{N}\s'’\-./]+$/u, 'Enter a valid street name'),
+  streetRef: z.string().min(1, 'Please select a street from the suggestions'),
   buildingNumber: z
     .string()
     .trim()
@@ -64,8 +74,10 @@ const courierDeliverySchema = z.object({
   pickupStoreAddress: z.null(),
 
   deliveryDate: z.string().min(1, 'Delivery date is required'),
-  deliveryTimeSlot: z.string().min(1, 'Delivery time is required'),
-  deliveryComment: z.string().nullable(),
+  deliveryTimeSlot: z.enum(deliveryTimeSlots).refine((value) => value !== 'Select time', {
+    message: 'Select an order time',
+  }),
+  deliveryComment: z.string().trim().max(300, 'Maximum 300 characters allowed'),
 });
 
 const pickupDeliverySchema = z.object({
